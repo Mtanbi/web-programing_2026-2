@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>K/DA Firestarter</title>
+    <link rel="stylesheet" href="./style/reset.css" />
+    <link rel="stylesheet" href="./style/style.css" />
+    <script
+      src="https://code.jquery.com/jquery-4.0.0.min.js"
+      integrity="sha256-OaVG6prZf4v69dPg6PhVattBXkcOWQB62pdZ3ORyrao="
+      crossorigin="anonymous"
+    ></script>
+    <script src="./js/script.js" defer></script>
+  </head>
+  <body>
+    <audio
+      id="bgm"
+      src="./assets/firestarter-bgm.mp3"
+      loop
+      preload="auto"
+    ></audio>
+
+    <!-- 배경 동영상 -->
+    <video
+      src="./assets/back.mp4"
+      class="back"
+      autoplay
+      loop
+      muted
+      playsinline
+    ></video>
+
+    <!-- STAGE LIGHTS ON/OFF 스위치 -->
+    <button
+      type="button"
+      id="stageLightsSwitch"
+      class="stage-switch-panel"
+      aria-label="Stage Lights Toggle"
+      aria-pressed="false"
+    >
+      <span class="stage-switch-dot" aria-hidden="true"></span>
+      <span class="stage-switch-label">STAGE LIGHTS</span>
+      <span class="stage-switch-track" aria-hidden="true">
+        <span class="stage-switch-seg seg-off">OFF</span>
+        <span class="stage-switch-seg seg-on">ON</span>
+      </span>
+    </button>
+
+    <!-- 백스테이지 이미지 및 선택 영역 -->
+    <div class="group-stage">
+      <!-- 그룹 배경 -->
+      <img src="./assets/group.jpg" class="group" alt="K/DA Group" />
+
+      <!-- 캐릭터 클릭 및 호버 영역 -->
+      <svg
+        class="char-poly-svg"
+        viewBox="0 0 1000 500"
+        preserveAspectRatio="xMidYMid slice"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <!-- 선택 영역 마스크 -->
+          <mask id="spotMask">
+            <rect width="1000" height="500" fill="white" />
+            <polygon id="activeSpotHole" points="" fill="black" />
+            <polygon id="activeSpotHoleSub" points="" fill="black" />
+          </mask>
+        </defs>
+
+        <!-- 선택 외 영역 어둡게 -->
+        <rect
+          class="stage-dim-rect"
+          width="1000"
+          height="500"
+          fill="rgba(5, 1, 10, 0.72)"
+          mask="url(#spotMask)"
+        />
+
+        <!-- 1) 이블린 -->
+        <polygon
+          class="char-poly"
+          data-char="evelynn"
+          points="0,68 18,46 82,62 152,68 242,82 246,56 224,0 230,0 268,48 290,0 340,0 326,48 410,26 334,68 242,144 220,142 238,218 284,288 377,240 366,298 367,358 450,438 450,500 292,500 370,470 258,452 240,500 0,500"
+        />
+
+        <!-- 2) 아칼리 위 -->
+        <polygon
+          class="char-poly"
+          data-char="akali"
+          points="244,126 260,100 276,108 294,124 340,94 398,94 446,124 458,174 446,214 474,250 480,294 454,318 426,314 450,350 450,438 367,358 366,298 377,240 284,288 255,220 275,150 256,136"
+        />
+
+        <!-- 2) 아칼리 아래 -->
+        <polygon
+          class="char-poly"
+          data-char="akali"
+          points="292,500 370,470 258,452 240,500"
+        />
+
+        <!-- 3) 아리 -->
+        <polygon
+          class="char-poly"
+          data-char="ahri"
+          points="450,350 525,300 490,285 475,216 534,132 544,96 580,10 604,98 617,102 677,29 674,88 682,158 686,214 698,234 736,175 730,300 852,468 844,500 450,500"
+        />
+
+        <!-- 4) 카이사 -->
+        <polygon
+          class="char-poly"
+          data-char="kaisa"
+          points="745,500 752,340 778,274 756,264 748,136 762,102 824,52 868,40 962,68 941,95 972,108 932,126 958,250 1000,226 1000,500"
+        />
+      </svg>
+    </div>
+
+    <!-- 상세 정보창 -->
+    <aside id="infoPanel" class="info-panel" aria-hidden="true">
+      <button
+        type="button"
+        id="closeInfo"
+        class="info-close"
+        aria-label="Close"
+      >
+        ✕
+      </button>
+      <div class="info-tag" id="infoRole"></div>
+      <h2 class="info-name" id="infoName"></h2>
+      <p class="info-sub" id="infoSub"></p>
+      <div class="info-divider"></div>
+      <div class="info-desc" id="infoDesc"></div>
+    </aside>
+
+    <!-- 암전 전환 -->
+    <div class="blackout"></div>
+
+    <!-- 타이포그래피 레이어 -->
+    <div class="typo-layer">
+      <!-- 콘서트 포스터 정보 레이어 -->
+      <div class="front-poster">
+        <!-- 포스터 외곽 프레임 -->
+        <div class="poster-frame" aria-hidden="true">
+          <span class="frame-corner corner-tl"></span>
+          <span class="frame-corner corner-tr"></span>
+          <span class="frame-corner corner-bl"></span>
+          <span class="frame-corner corner-br"></span>
+        </div>
+
+        <!-- 인터랙션 안내 -->
+        <div class="poster-light-guide">
+          <span class="light-guide-line"></span>
+
+          <div class="light-guide-text">
+            <strong>TURN OFF THE LIGHTS.</strong>
+            <p>Discover what's backstage.</p>
+          </div>
+        </div>
+
+        <!-- 공연명 및 개최 지역 -->
+        <div class="poster-tour">
+          <div class="tour-decoration">
+            <span></span>
+            <i>◆</i>
+            <span></span>
+          </div>
+
+          <h2>WORLD TOUR</h2>
+          <p>SEOUL, KOREA</p>
+        </div>
+
+        <!-- 우측 하단 콘서트 정보 -->
+        <div class="poster-bottom-right">
+          <!-- 콘서트 슬로건 -->
+          <div class="poster-slogan">
+            <span class="slogan-label"> THE NEW ERA BEGINS </span>
+
+            <h2>
+              IGNITE THE STAGE.<br />
+              OWN THE NIGHT.
+            </h2>
+          </div>
+
+          <!-- 콘서트 정보 카테고리 -->
+          <div class="poster-categories">
+            <span>SCHEDULE</span>
+            <span class="category-dot">◆</span>
+            <span>TICKETS</span>
+            <span class="category-dot">◆</span>
+            <span>SETLIST</span>
+            <span class="category-dot">◆</span>
+            <span>MERCH</span>
+          </div>
+        </div>
+
+        <!-- 프로젝트 크레딧 -->
+        <div class="poster-credit">A FAN-MADE CONCERT EXPERIENCE</div>
+      </div>
+
+      <!-- 콘서트 배너 이미지 -->
+      <div class="typo-top-right">
+        <img
+          src="./assets/exclusive_concert.png"
+          class="concert-banner-img"
+          alt="Exclusive Concert 2027.XX.XX"
+        />
+      </div>
+
+      <!-- 좌측 하단 타이포그래피 -->
+      <div class="typo-bottom-left">
+        <!-- FIRESTARTER -->
+        <div class="firestarter-wrap">
+          <span class="fs-line fs-line-top"></span>
+          <h2 class="firestarter-text">
+            <span>F</span><span>I</span><span>R</span><span>E</span
+            ><span>S</span><span>T</span><span>A</span><span>R</span
+            ><span>T</span><span>E</span><span>R</span>
+          </h2>
+          <span class="fs-line fs-line-bottom"></span>
+        </div>
+
+        <!-- K/DA SVG 로고 -->
+        <div class="kda-wrap">
+          <svg
+            class="kda-svg"
+            viewBox="0 0 1160 220"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- K -->
+            <polygon
+              class="kda-piece p-k1"
+              points="20,82 44,68 44,196 20,196"
+            />
+            <polygon
+              class="kda-piece p-k2"
+              points="44,168 292,20 330,20 44,196"
+            />
+            <polygon
+              class="kda-piece p-k3"
+              points="145,112 172,96 330,196 290,196"
+            />
+
+            <!-- D -->
+            <polygon
+              class="kda-piece p-d1"
+              points="392,82 416,68 416,196 392,196"
+            />
+            <path
+              class="kda-piece p-d2"
+              d="M416 176 L416 196 L566 196 C648 196 704 158 704 106 C704 54 648 20 566 20 L526 20 L452 60 L482 60 L534 34 L566 34 C632 34 676 64 676 106 C676 148 632 176 566 176 Z"
+            />
+
+            <!-- A -->
+            <polygon
+              class="kda-piece p-a1"
+              points="736,196 1036,18 1068,18 776,196"
+            />
+            <polygon
+              class="kda-piece p-a2"
+              points="1036,18 1068,18 1068,196 1042,182 1042,46"
+            />
+            <polygon
+              class="kda-piece p-a3"
+              points="1052,166 1052,187 936,144 962,130"
+            />
+
+            <!-- 별빛 포인트 -->
+            <g class="kda-sparkle">
+              <path
+                fill="#ffffff"
+                d="M18 30 C20 41, 21 42, 32 44 C21 46, 20 47, 18 58 C16 47, 15 46, 4 44 C15 42, 16 41, 18 30 Z"
+              />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
