@@ -45,7 +45,7 @@ $(function () {
       desc: `
         <div class="concert-data">
           <span>DATE</span>
-          xx.xx.2027
+          4.22.2027
         </div>
 
         <div class="concert-data">
@@ -70,7 +70,7 @@ $(function () {
       sub: "AHRI / TICKET RESERVATION",
 
       desc: `
-        <p class="concert-highlight">
+        <p>
           Secure your spot in the spotlight.
         </p>
 
