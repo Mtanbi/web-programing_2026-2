@@ -1,0 +1,1338 @@
+/* 01. 기본 화면 */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #07020a;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 02. 배경 영상 */
+.back {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  pointer-events: none;
+  transition: filter 0.5s ease;
+}
+
+body.lights-off .back {
+  filter: brightness(0.65) contrast(1.05);
+}
+
+/* 03. 조명 스위치 */
+.stage-switch-panel {
+  position: fixed;
+  top: 24px;
+  left: 28px;
+  z-index: 10;
+  width: 272px;
+  padding: 14px 20px 16px;
+  border: 1.5px solid rgba(226, 152, 118, 0.72);
+  background: rgba(16, 6, 12, 0.78);
+  backdrop-filter: blur(8px);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 22px) 0,
+    100% 22px,
+    100% 100%,
+    22px 100%,
+    0 calc(100% - 22px)
+  );
+  box-shadow:
+    inset 0 0 24px rgba(255, 120, 175, 0.08),
+    0 10px 28px rgba(0, 0, 0, 0.65);
+  color: #f3c4a8;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  transition:
+    transform 0.22s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* 스위치 호버 및 소등 상태 */
+.stage-switch-panel:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 175, 205, 0.95);
+  box-shadow:
+    inset 0 0 28px rgba(255, 120, 185, 0.14),
+    0 12px 32px rgba(0, 0, 0, 0.75);
+}
+
+body.lights-off .stage-switch-panel {
+  border-color: #b65b89;
+  color: #ffe4ef;
+}
+
+/* 상태 표시등 */
+.stage-switch-dot {
+  position: absolute;
+  top: 16px;
+  right: 26px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff8a5b;
+  box-shadow: 0 0 10px rgba(255, 138, 91, 0.9);
+  transition:
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* 스위치 제목 */
+.stage-switch-label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.26em;
+  color: #e8b79b;
+  padding-left: 0.26em;
+}
+
+body.lights-off .stage-switch-label {
+  color: #f4c5dc;
+}
+
+/* 스위치 트랙 */
+.stage-switch-track {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 196px;
+  height: 36px;
+  border: 1px solid rgba(185, 118, 96, 0.55);
+  background: rgba(10, 4, 8, 0.9);
+  overflow: hidden;
+}
+
+/* ON/OFF 버튼 */
+.stage-switch-seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.stage-switch-seg.seg-off,
+body.lights-off .stage-switch-seg.seg-on {
+  background: #12090b;
+  color: rgba(175, 130, 118, 0.62);
+}
+
+.stage-switch-seg.seg-on {
+  background: #9e3823;
+  color: #f6d5c3;
+  box-shadow: inset 0 0 14px rgba(255, 155, 115, 0.25);
+}
+
+/* 소등 상태 */
+body.lights-off .stage-switch-dot {
+  background: #ff6ec7;
+  box-shadow: 0 0 12px rgba(255, 110, 199, 0.95);
+}
+
+body.lights-off .stage-switch-seg.seg-on {
+  box-shadow: none;
+}
+
+body.lights-off .stage-switch-seg.seg-off {
+  background: #932653;
+  color: #fff0f8;
+  box-shadow: inset 0 0 15px #e66b9b55;
+}
+
+/* 04. 암전 전환 */
+.blackout {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #10050e 0%, #030106 85%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+body.switching.lights-off .blackout {
+  animation: StageLightOff 1.35s linear forwards;
+}
+
+body.switching:not(.lights-off) .blackout {
+  animation: StageLightOn 1.35s linear forwards;
+}
+
+/* 05. 메인 포스터 */
+/* 타이포그래피 레이어 */
+.typo-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+body.lights-off .typo-layer {
+  opacity: 0;
+}
+
+/* 우측 상단 타이포 */
+.typo-top-right {
+  position: absolute;
+  top: 1%;
+  right: 1%;
+  width: clamp(280px, 31vw, 570px);
+  text-align: right;
+  opacity: 0;
+  transform: translateY(-14px);
+  animation: FadeSlideDown 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+}
+
+.concert-banner-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.75));
+}
+
+/* 메인 포스터 정보 */
+.front-poster {
+  position: fixed;
+  inset: 0;
+  color: #ffe6d6;
+}
+
+body.lights-off .front-poster {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* 포스터 테두리 */
+.poster-frame {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(255, 200, 170, 0.22);
+}
+
+/* 모서리 장식 */
+.frame-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: rgba(255, 213, 187, 0.85);
+  border-style: solid;
+  border-width: 0;
+}
+
+.corner-tl {
+  top: -1px;
+  left: -1px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.corner-tr {
+  top: -1px;
+  right: -1px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.corner-bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.corner-br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+/* 조명 안내 */
+.poster-light-guide {
+  position: absolute;
+  top: 110px;
+  left: 24px;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(90deg, rgba(15, 5, 8, 0.65), transparent);
+}
+
+.light-guide-line {
+  width: 2px;
+  flex-shrink: 0;
+  background: #ffc4a2;
+  box-shadow: 0 0 8px rgba(255, 160, 110, 0.6);
+}
+
+.light-guide-text strong {
+  display: block;
+  font-size: clamp(10px, 0.8vw, 15px);
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: #ffe1cb;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.light-guide-text p {
+  margin-top: 6px;
+  font-size: clamp(10px, 0.7vw, 13px);
+  letter-spacing: 0.06em;
+  color: #dcb09a;
+}
+
+/* 월드 투어 정보 */
+.poster-tour {
+  position: absolute;
+  top: 25%;
+  right: 3.2%;
+  width: 21vw;
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.tour-decoration {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.tour-decoration span {
+  width: 30%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e4ae92, transparent);
+}
+
+.tour-decoration i {
+  font-size: 8px;
+  font-style: normal;
+  color: #f4c4aa;
+}
+
+.poster-tour h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(18px, 1.65vw, 34px);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  color: #ffe5d3;
+}
+
+.poster-tour p {
+  margin-top: 10px;
+  font-size: clamp(10px, 0.85vw, 16px);
+  letter-spacing: 0.28em;
+  color: #e8bca5;
+}
+
+/* 우측 하단 정보 */
+.poster-bottom-right {
+  position: absolute;
+  right: 3.5%;
+  bottom: 5%;
+  width: 34vw;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  padding: 24px 20px 20px 35px;
+  background: linear-gradient(
+    110deg,
+    transparent 5%,
+    rgba(15, 4, 9, 0.45) 55%,
+    rgba(15, 4, 9, 0.78) 100%
+  );
+}
+
+/* 공연 슬로건 */
+.slogan-label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: clamp(10px, 0.85vw, 16px);
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: #e4b198;
+}
+
+.poster-slogan h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(20px, 2.3vw, 48px);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.025em;
+  color: #fff0e5;
+  text-shadow:
+    0 0 15px rgba(255, 140, 100, 0.3),
+    0 3px 12px rgba(0, 0, 0, 0.9);
+}
+
+/* 정보 카테고리 */
+.poster-categories {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 200, 170, 0.45);
+  font-size: clamp(9px, 0.72vw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  color: #f0c6b0;
+}
+
+.category-dot {
+  font-size: 5px;
+  color: #d89a7c;
+}
+
+/* 프로젝트 크레딧 */
+.poster-credit {
+  position: absolute;
+  left: 3.5%;
+  bottom: 2%;
+  font-size: clamp(8px, 0.6vw, 11px);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  color: rgba(255, 218, 197, 0.65);
+}
+
+/* 06. FIRESTARTER 타이틀 */
+.typo-bottom-left {
+  position: absolute;
+  left: 3.5%;
+  bottom: 4%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.firestarter-wrap {
+  position: relative;
+  padding: 6px 2px;
+  margin-bottom: 6px;
+}
+
+/* 타이틀 장식선 */
+.fs-line {
+  display: block;
+  height: 1.5px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    rgba(255, 160, 210, 0.8) 70%,
+    transparent 100%
+  );
+  transform: scaleX(0);
+}
+
+.fs-line-top {
+  transform-origin: left center;
+  margin-bottom: 6px;
+  animation: LineDrawX 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+.fs-line-bottom {
+  transform-origin: right center;
+  margin-top: 6px;
+  animation: LineDrawX 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+}
+
+/* FIRESTARTER 글자 */
+.firestarter-text {
+  font-family: "Times New Roman", "Cinzel", Georgia, serif;
+  font-size: clamp(28px, 3.1vw, 100px);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: #f7edf2;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  display: flex;
+}
+
+.firestarter-text span {
+  display: inline-block;
+  opacity: 0;
+  animation: LetterAssemble 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* 글자 등장 방향 */
+.firestarter-text span:nth-child(odd) {
+  transform: translateY(-22px);
+}
+
+.firestarter-text span:nth-child(even) {
+  transform: translateY(22px);
+}
+
+/* 글자별 등장 순서 */
+.firestarter-text span:nth-child(1) {
+  animation-delay: 0.15s;
+}
+
+.firestarter-text span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.firestarter-text span:nth-child(3) {
+  animation-delay: 0.25s;
+}
+
+.firestarter-text span:nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+.firestarter-text span:nth-child(5) {
+  animation-delay: 0.35s;
+}
+
+.firestarter-text span:nth-child(6) {
+  animation-delay: 0.4s;
+}
+
+.firestarter-text span:nth-child(7) {
+  animation-delay: 0.45s;
+}
+
+.firestarter-text span:nth-child(8) {
+  animation-delay: 0.5s;
+}
+
+.firestarter-text span:nth-child(9) {
+  animation-delay: 0.55s;
+}
+
+.firestarter-text span:nth-child(10) {
+  animation-delay: 0.6s;
+}
+
+.firestarter-text span:nth-child(11) {
+  animation-delay: 0.65s;
+}
+
+/* 07. K/DA 로고 */
+.kda-wrap {
+  width: clamp(350px, 42vw, 1000px);
+}
+
+.kda-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  animation: KdaGlowPulse 2.4s ease-in-out 1.45s infinite;
+}
+
+.kda-piece {
+  fill: #ffffff;
+  opacity: 0;
+}
+
+/* 로고 조각별 등장 효과 */
+.p-k1 {
+  transform: translate(-50px, 65px);
+  animation: PieceFlyIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+
+.p-k2 {
+  transform: translate(75px, -65px);
+  animation: PieceFlyIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+}
+
+.p-k3 {
+  transform: translate(70px, 65px);
+  animation: PieceFlyIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
+}
+
+.p-d1 {
+  transform: translateY(-75px);
+  animation: PieceFlyIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.62s forwards;
+}
+
+.p-d2 {
+  transform: translate(85px, 35px);
+  animation: PieceFlyIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
+}
+
+.p-a1 {
+  transform: translate(-80px, 75px);
+  animation: PieceFlyIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.82s forwards;
+}
+
+.p-a2 {
+  transform: translate(80px, -75px);
+  animation: PieceFlyIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.92s forwards;
+}
+
+.p-a3 {
+  transform: translate(-65px, 55px);
+  animation: PieceFlyIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.02s forwards;
+}
+
+/* 로고 별빛 효과 */
+.kda-sparkle {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: StarTwinkle 2s ease-in-out 1.45s infinite;
+}
+
+/* 08. 백스테이지 이미지 및 선택 영역 */
+.group-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.12s linear 0.35s,
+    visibility 0s linear 0.35s;
+}
+
+body.lights-off .group-stage {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.12s linear 0.35s,
+    visibility 0s linear 0s;
+}
+
+/* 그룹 배경 이미지 */
+.group {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  filter: brightness(0.5) saturate(0.85) blur(0.5px);
+  transition: filter 0.35s ease;
+}
+
+body.lights-off.detail-open .group {
+  filter: brightness(0.38) saturate(0.75) blur(1px);
+}
+
+/* 캐릭터 SVG 영역 */
+.char-poly-svg {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+}
+
+/* 캐릭터 클릭 영역 */
+.char-poly {
+  fill: transparent;
+  stroke: transparent;
+  pointer-events: fill;
+  cursor: pointer;
+}
+
+/* 선택 외 영역 암전 */
+.stage-dim-rect {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+body.lights-off.detail-open .stage-dim-rect {
+  opacity: 1;
+}
+
+body.lights-off.detail-open .char-poly:not(.is-selected) {
+  pointer-events: none;
+}
+
+/* 캐릭터 강조 이미지 */
+.backstage-vivid {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+
+.backstage-vivid.is-lit {
+  opacity: 1;
+}
+
+/* 09. 백스테이지 안내 */
+.backstage-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s,
+    visibility 0.35s;
+  color: #ffe4ef;
+  font-family: Arial, sans-serif;
+}
+
+body.lights-off:not(.switching) .backstage-ui {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 백스테이지 제목 */
+.bs-heading {
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  text-shadow:
+    0 0 14px #ff76bb,
+    0 2px 10px #000;
+}
+
+.bs-heading span {
+  display: block;
+  font-size: clamp(10px, 1vw, 16px);
+  letter-spacing: 0.4em;
+  margin-bottom: 9px;
+}
+
+.bs-heading strong {
+  font:
+    400 clamp(20px, 2.5vw, 46px) Georgia,
+    serif;
+  letter-spacing: 0.13em;
+}
+
+/* 백스테이지 테두리 */
+.bs-frame {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid #e6a2c43d;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    12px 12px,
+    12px calc(100% - 12px),
+    calc(100% - 12px) calc(100% - 12px),
+    calc(100% - 12px) 12px,
+    12px 12px
+  );
+}
+
+/* 멤버 선택 안내 */
+.bs-guide {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(660px, 76vw);
+  padding: 18px 24px;
+  box-sizing: border-box;
+  text-align: center;
+  background: linear-gradient(100deg, #210d1dce, #100710ed, #210d1dce);
+  border: 1px solid #d77aa9;
+  box-shadow:
+    0 0 24px #ff65ae30,
+    inset 0 0 18px #ff65ae18;
+}
+
+body.detail-open .bs-guide {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* 안내창 장식 */
+.bs-guide::before,
+.bs-guide::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #ffc4df;
+  background: #351326;
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow: 0 0 10px #ff83bf;
+}
+
+.bs-guide::before {
+  left: -7px;
+}
+
+.bs-guide::after {
+  right: -7px;
+}
+
+/* 안내 문구 */
+.bs-guide span,
+.bs-guide strong {
+  display: block;
+}
+
+.bs-kicker {
+  font-size: 12px;
+  letter-spacing: 0.25em;
+  color: #e6a2c4;
+}
+
+.bs-guide strong {
+  font:
+    400 clamp(18px, 2.1vw, 34px) Georgia,
+    serif;
+  letter-spacing: 0.12em;
+  margin: 7px 0;
+  text-shadow: 0 0 12px #ff83bf;
+}
+
+.bs-guide span:not(.bs-kicker) {
+  font-size: clamp(13px, 1.15vw, 18px);
+  color: #e6b9ce;
+}
+
+/* 탐색 진행도 */
+.bs-progress {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  margin-top: 12px;
+  color: #ffb6d7;
+}
+
+/* 이퀄라이저 장식 */
+.bs-eq {
+  position: absolute;
+  bottom: 4%;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  opacity: 0.45;
+}
+
+.bs-eq-left {
+  left: 3%;
+}
+
+.bs-eq-right {
+  right: 3%;
+  transform: scaleX(-1);
+}
+
+.bs-eq i {
+  width: 4px;
+  height: var(--h);
+  background: repeating-linear-gradient(
+    to top,
+    #c74e91 0 3px,
+    transparent 3px 5px
+  );
+}
+
+/* 10. 멤버 마커 */
+
+.bs-marker {
+  cursor: pointer;
+  outline: none;
+}
+
+.bs-hit {
+  fill: transparent;
+}
+
+/* 마커 원형 테두리 */
+.bs-ring {
+  fill: #210d1cda;
+  stroke: #ffd2e8;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 4px #ff70b8);
+}
+
+/* 플러스 및 확인 아이콘 */
+.bs-plus,
+.bs-check {
+  fill: none;
+  stroke: #fff0f8;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.bs-check {
+  display: none;
+}
+
+.is-visited .bs-check {
+  display: block;
+}
+
+.is-visited .bs-plus {
+  display: none;
+}
+
+/* 마커 파동 */
+.bs-pulse {
+  fill: none;
+  stroke: #ff8ac4;
+  stroke-width: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bsPulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+/* 캐릭터 이름표 */
+.bs-name-bg {
+  fill: #160a16e8;
+  stroke: #b96896;
+  stroke-width: 0.6;
+}
+
+.bs-name {
+  fill: #ffe4ef;
+  font:
+    10px Arial,
+    sans-serif;
+  letter-spacing: 1.5px;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+/* 마커 호버 효과 */
+.bs-marker.is-hot .bs-ring,
+.bs-marker:focus-visible .bs-ring {
+  fill: #a42d68;
+  stroke: white;
+  stroke-width: 2.5;
+}
+
+.bs-marker.is-hot .bs-name-bg {
+  fill: #78244e;
+}
+
+/* 정보창 및 전환 중 마커 숨김 */
+body.detail-open .backstage-markers,
+body.switching .backstage-markers {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 11. 상세 정보창 */
+.info-panel {
+  position: fixed;
+  top: 50%;
+  right: 8.5%;
+  width: 43vw;
+  height: 60vh;
+  max-width: 1100px;
+  max-height: 760px;
+  box-sizing: border-box;
+  padding: clamp(28px, 3vw, 60px);
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow-y: auto;
+  border-radius: 0;
+  border: 1px solid rgba(255, 155, 205, 0.65);
+  background: linear-gradient(
+    135deg,
+    rgba(35, 12, 28, 0.96),
+    rgba(10, 4, 14, 0.93)
+  );
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.85),
+    0 0 28px rgba(255, 85, 175, 0.28);
+  color: #ffffff;
+  z-index: 12;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-46%) scale(0.96);
+  transition:
+    opacity 0.32s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.32s;
+}
+
+/* 정보창 표시 상태 */
+.info-panel.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+  transition:
+    opacity 0.32s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.info-panel.align-left {
+  right: auto;
+  left: 8.5%;
+}
+
+/* 닫기 버튼 */
+.info-close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 20;
+  width: 42px;
+  height: 42px;
+  background: transparent;
+  border: none;
+  color: #ffe4ef;
+  font-size: 28px;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.info-close:hover {
+  color: #ff7cc8;
+  transform: scale(1.15);
+}
+
+/* 정보 분류 */
+.info-tag {
+  color: #ff91c5;
+  font-size: clamp(12px, 1vw, 17px);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  margin-bottom: 18px;
+}
+
+/* 정보 제목 */
+.info-name {
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: clamp(28px, 3vw, 56px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: #ffe4ef;
+  margin: 0;
+  text-shadow: 0 0 18px rgba(255, 110, 195, 0.35);
+}
+
+/* 정보 부제 */
+.info-sub {
+  color: #d99bb9;
+  font-size: clamp(12px, 1vw, 17px);
+  letter-spacing: 0.2em;
+  line-height: 1.5;
+  margin-top: 14px;
+}
+
+/* 정보 구분선 */
+.info-divider {
+  height: 1px;
+  flex-shrink: 0;
+  margin: 26px 0;
+  background: linear-gradient(90deg, #ff91c5, transparent);
+}
+
+/* 상세 설명 */
+.info-desc {
+  font-size: clamp(16px, 1.4vw, 25px);
+  line-height: 1.7;
+  color: #f4dce8;
+  margin: 0;
+}
+
+/* 정보창 장식선 */
+.info-panel::before,
+.info-panel::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  width: 84%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffb8dc, transparent);
+  pointer-events: none;
+}
+
+.info-panel::before {
+  top: 0;
+}
+
+.info-panel::after {
+  bottom: 0;
+}
+
+.info-desc p {
+  margin: 0 0 20px;
+}
+
+/* 공연 정보 */
+.concert-data {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  margin: 12px 0;
+}
+
+.concert-data span {
+  min-width: 75px;
+  font-size: 0.8em;
+  letter-spacing: 0.12em;
+  color: #e493bb;
+}
+
+/* 강조 문구 */
+.concert-highlight {
+  color: #ffe4ef;
+  font-family: Georgia, serif;
+  font-size: 1.15em;
+}
+
+/* 정보 링크 버튼 */
+.concert-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 22px;
+  margin-top: 20px;
+  box-sizing: border-box;
+  background: linear-gradient(90deg, #9e315d4d, #9e315d14);
+  border: 1px solid #ff91c58c;
+  color: #ffe4ef;
+  font-size: clamp(13px, 1.05vw, 19px);
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s,
+    transform 0.3s;
+}
+
+.concert-link:hover,
+.concert-link:focus-visible {
+  background: #9e315da6;
+  border-color: #ffb8dc;
+  box-shadow: 0 0 18px #ff6ebe4d;
+  transform: translateY(-2px);
+}
+
+.concert-link::after {
+  content: "↗";
+  font-size: 22px;
+  color: #ffb8dc;
+}
+
+/* 공연 정보 구분선 */
+.concert-section-line {
+  height: 1px;
+  margin: 24px 0;
+  background: #ff91c540;
+}
+
+/* 12. 애니메이션 */
+/* 배너 등장 */
+@keyframes FadeSlideDown {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 장식선 그리기 */
+@keyframes LineDrawX {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* 글자 조립 */
+@keyframes LetterAssemble {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 로고 조각 등장 */
+@keyframes PieceFlyIn {
+  0% {
+    opacity: 0;
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+/* 로고 발광 */
+@keyframes KdaGlowPulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.55))
+      drop-shadow(0 0 12px rgba(255, 95, 180, 0.35));
+  }
+
+  50% {
+    filter: drop-shadow(0 0 9px rgba(255, 255, 255, 0.9))
+      drop-shadow(0 0 20px rgba(255, 110, 195, 0.75));
+  }
+}
+
+/* 별빛 반짝임 */
+@keyframes StarTwinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.45) rotate(0deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.95) rotate(45deg);
+  }
+}
+
+/* 마커 파동 */
+@keyframes bsPulse {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.85;
+  }
+
+  80%,
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+/* 조명 소등 */
+@keyframes StageLightOff {
+  0% {
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.65;
+  }
+
+  23% {
+    opacity: 0.2;
+  }
+
+  38% {
+    opacity: 1;
+  }
+
+  65% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 0.35;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 조명 점등 */
+@keyframes StageLightOn {
+  0% {
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 0.95;
+  }
+
+  38% {
+    opacity: 1;
+  }
+
+  52% {
+    opacity: 0.35;
+  }
+
+  68% {
+    opacity: 0.7;
+  }
+
+  85% {
+    opacity: 0.15;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 13. 모션 감소 */
+@media (prefers-reduced-motion: reduce) {
+  .typo-top-right,
+  .firestarter-text span,
+  .kda-piece {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .fs-line {
+    animation: none;
+    transform: scaleX(1);
+  }
+
+  .bs-pulse,
+  .blackout,
+  .kda-svg,
+  .kda-sparkle {
+    animation: none;
+  }
+
+  .typo-layer,
+  .backstage-ui,
+  .backstage-vivid,
+  .group-stage,
+  .group,
+  .stage-dim-rect,
+  .info-panel,
+  .info-panel.is-visible {
+    transition: none;
+  }
+}
