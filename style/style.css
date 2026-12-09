@@ -1107,13 +1107,6 @@ body.switching .backstage-markers {
   color: #e493bb;
 }
 
-/* 강조 문구 */
-.concert-highlight {
-  color: #ffe4ef;
-  font-family: Georgia, serif;
-  font-size: 1.15em;
-}
-
 /* 정보 링크 버튼 */
 .concert-link {
   display: flex;
